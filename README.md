@@ -1,4 +1,8 @@
-## Hi there 👋
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/compact.svg">
+  <img src="./assets/intro.svg" width="100%" alt="I’m Mustafa Tarek, a multidisciplinary developer. I study AI at university. I’m interested in both sides of an image — how a machine sees it and how I can build it from scratch.">
+</picture>
+
 
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
