@@ -13,6 +13,10 @@
   <img src="./assets/toolkit.svg" width="100%" alt="My toolkit — Languages include Python, C++, Java, JavaScript and SQL. AI and data tools include PyTorch, pandas and OpenCV. For creative development I use React, Three.js, GLSL, GSAP and Blender.">
 </picture>
 
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/activity-mobile.svg">
+  <img src="./assets/activity.svg" width="100%" alt="GitHub activity over the last 12 months. Ivory skulls mark public push days. Stars mark earlier public repository commits. Dates are in UTC.">
+</picture>
 
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
