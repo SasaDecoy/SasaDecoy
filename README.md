@@ -3,6 +3,11 @@
   <img src="./assets/intro.svg" width="100%" alt="I’m Mustafa Tarek, a multidisciplinary developer. I study AI at university. I’m interested in both sides of an image — how a machine sees it and how I can build it from scratch.">
 </picture>
 
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/explore-mobile.svg">
+  <img src="./assets/explore.svg" width="100%" alt="What I explore — Artificial Intelligence. How machines learn to see. Creative Development. Interactive 3D, shaders and motion. I like to take things apart until I can build my own.">
+</picture>
+
 
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
