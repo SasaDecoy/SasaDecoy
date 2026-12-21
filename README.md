@@ -13,13 +13,6 @@
   <img src="./assets/toolkit.svg" width="100%" alt="My toolkit — Languages include Python, C++, Java, JavaScript and SQL. AI and data tools include PyTorch, pandas and OpenCV. For creative development I use React, Three.js, GLSL, GSAP and Blender.">
 </picture>
 
-<a href="https://github.com/SasaDecoy/Cairo-feh-salam/tree/main/cairo_story_app#readme">
-  <picture>
-    <source media="(max-width: 700px)" srcset="./assets/work-mobile.svg">
-    <img src="./assets/work.svg" width="100%" alt="Selected work — Cairo Feh Salam. Follow Layla from Imbaba to Maadi and explore Cairo’s public transport through interactive maps and 25 research questions. Built with Python, Streamlit and PyDeck. View project.">
-  </picture>
-</a>
-
 
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
