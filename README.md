@@ -8,6 +8,11 @@
   <img src="./assets/explore.svg" width="100%" alt="What I explore — Artificial Intelligence. How machines learn to see. Creative Development. Interactive 3D, shaders and motion. I like to take things apart until I can build my own.">
 </picture>
 
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/toolkit-mobile.svg">
+  <img src="./assets/toolkit.svg" width="100%" alt="My toolkit — Languages include Python, C++, Java, JavaScript and SQL. AI and data tools include PyTorch, pandas and OpenCV. For creative development I use React, Three.js, GLSL, GSAP and Blender.">
+</picture>
+
 
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
