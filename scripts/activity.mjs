@@ -45,7 +45,7 @@ for(const mobile of [false,true]){
 <rect width="100%" height="100%" fill="#0b0b0b"/>
 ${web(0,0,1,mobile?.48:.97)}${web(w,0,-1,mobile?.53:1.18)}
 ${text(w/2,mobile?107:113,70,'GitHub activity','title')}
-${text(w/2,mobile?161:179,mobile?23:26,range)}
+${text(w/2,mobile?161:179,mobile?20:26,'03 / 04  ·  '+range)}
 <g transform="translate(${w-(mobile?48:106)} ${mobile?155:193}) scale(${mobile?.8:1.15})"><path stroke="#888779" d="M0 -160V0"/><use xlink:href="#legs"/><use xlink:href="#legs" transform="scale(-1 1)"/><ellipse cy="-5" rx="7" ry="10" fill="#aea892"/><circle cy="5" r="5" fill="#d0cab3"/><path d="M-3 -8L0 -1L3 -8" stroke="#525044" fill="none"/></g>`
  for(let i=0;i<12;i++){
    const x=left+step*(i%cols+.5),y=start+dy*Math.floor(i/cols)

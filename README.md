@@ -18,6 +18,11 @@
   <img src="./assets/activity.svg" width="100%" alt="GitHub activity over the last 12 months. Ivory skulls mark public push days. Stars mark earlier public repository commits. Dates are in UTC.">
 </picture>
 
+<picture>
+  <source media="(max-width: 700px)" srcset="./assets/closing-mobile.svg">
+  <img src="./assets/closing.svg" width="100%" alt="SasaDecoy’s skeleton walks toward the Cairo skyline under a sage moon.">
+</picture>
+
 <!--
 **SasaDecoy/SasaDecoy** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
