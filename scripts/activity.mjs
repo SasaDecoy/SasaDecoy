@@ -1,67 +1,72 @@
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
-const user='SasaDecoy', file='scripts/push-days.json'
+import {fileURLToPath} from 'node:url'
+process.chdir(fileURLToPath(new URL('../',import.meta.url)))
+const file='scripts/push-days.json', user='SasaDecoy'
 const iso=d=>d.toISOString().slice(0,10)
-const now=new Date()
-const history=['2026-04-26','2026-04-27','2026-12-21'] // public repository commits before push tracking, UTC
-const days=new Set(JSON.parse(fs.readFileSync(file,'utf8')))
+const today=new Date(process.env.AS_OF || Date.now())
+const pushes=new Set(JSON.parse(fs.readFileSync(file,'utf8')))
+// Historical default-branch commit dates in public repositories. Includes automation.
+const commits=new Set(['2026-04-26','2026-04-27','2026-12-21','2026-12-22','2026-12-23'])
 if(!process.argv.includes('--offline')){
   const data=execFileSync('gh',['api','--paginate','--slurp','users/'+user+'/events/public?per_page=100'],{encoding:'utf8',maxBuffer:16000000})
   for(const e of JSON.parse(data).flat()){
-    if(e.type==='PushEvent' && e.public && e.actor.login===user) days.add(iso(new Date(e.created_at)))
+    if(e.type==='PushEvent' && e.public===true && e.actor.login===user) pushes.add(iso(new Date(e.created_at)))
   }
-  fs.writeFileSync(file,JSON.stringify([...days].sort(),null,2)+'\n')
+  fs.writeFileSync(file,JSON.stringify([...pushes].sort(),null,2)+'\n')
 }
-function web(x,y,flip=1,scale=1){
-  let points=[[0,227],[40,182],[89,151],[140,107],[199,83],[248,38],[316,0]]
-  let lines=points.map(([a,b])=>'M0 0L'+a+' '+b).join('')
-  for(const f of [.13,.25,.39,.54,.71,.89,1]){
-    lines+='M0 '+Math.round(227*f)
-    for(let i=1;i<points.length;i++){
-      if((i===3&&f===.71)||(i===5&&f===1)){lines+='M'+points[i].map(p=>Math.round(p*f)).join(' ');continue}
-      const [a,b]=points[i-1], [c,d]=points[i]
-      lines+='Q'+[f*((a+c)/2-9),f*((b+d)/2-16),f*c,f*d].map(Math.round).join(' ')
-    }
-  }
-  return '<path transform="translate('+x+' '+y+') scale('+flip*scale+' '+scale+')" d="'+lines+'" fill="none" stroke="#c2c0ac" opacity=".52" stroke-width="1.45"/>'
-}
-const labels='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')
+const year=today.getUTCFullYear(), start=today.getUTCMonth()-11
+const month=i=>Date.UTC(year,start+i,1)
+const names='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')
+const stamp=d=>names[d.getUTCMonth()]+' '+d.getUTCFullYear()
+const range=stamp(new Date(month(0)))+' – '+stamp(today)
 for(const mobile of [false,true]){
- const cols=mobile?3:6,w=mobile?760:1774,step=mobile?227:258,dy=mobile?242:248
- const h=mobile?1330:904, start=mobile?235:254, left=(w-cols*step)/2
- const text=(x,y,size,v,kind='')=>`<text x="${x}" y="${y}" class="${kind}" font-size="${size}">${v}</text>`
- const first=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-11,1))
- const range=[first,now].map(d=>labels[d.getUTCMonth()]+' '+d.getUTCFullYear()).join('  —  ')
- let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}">
-<title>GitHub activity — ${range}. Public push days and earlier public repository commit dates in UTC.</title>
-<style>text{font-family:monospace;fill:#aaa99a;letter-spacing:3px;text-anchor:middle}.title{font:bold ${mobile?50:78}px Georgia,serif;letter-spacing:0;fill:#ded8c7}.key{font-family:Arial,sans-serif;letter-spacing:0;fill:#bbb9aa;text-anchor:start}.month{fill:#bcbba9}</style>
+ const W=mobile?540:1050,H=mobile?608:410
+ const png=fs.readFileSync('scripts/'+(mobile?'mobile':'desktop')+'.png','base64')
+ const text=(x,y,size,s)=>`<text x="${x}" y="${y}" font-size="${size}">${s}</text>`
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<title>Public pushes and historical repository commits through ${iso(today)} UTC</title>
+<style>
+text{font-family:monospace;fill:#b2b78a}
+@media (prefers-reduced-motion:no-preference){
+.spider{animation:lower 8s ease-in-out infinite}
+@keyframes lower{50%{transform:translateY(${mobile?44:32}px)}}
+.light{animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.48}}
+.dust{animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translate(7px,-10px);opacity:.08}}
+}
+</style>
 <defs>
-<g id="push"><circle r="24" fill="url(#dust)"/><path fill="#fff0c9" stroke="#141512" stroke-width="1.4" d="M-10 0C-17-17 17-17 10 0Q10 5 6 5L5 11H-5L-6 5Z"/><path fill="#191a15" d="M-8 -3Q-1 -5 -2 1Q-9 4 -8 -3M8 -3Q1 -5 2 1Q9 4 8 -3M0 1L2 5H-2ZM-3 8h1v4h-1M2 8h1v4H2"/></g>
-<radialGradient id="dust"><stop stop-color="#f7e1a0" stop-opacity=".64"/><stop offset="1" stop-color="#e9cb84" stop-opacity="0"/></radialGradient>
-<g id="star"><circle r="19" fill="url(#dust)"/><path fill="#fff1d1" d="M0-14Q2-2 13 0Q2 2 0 14Q-2 2-13 0Q-2-2 0-14"/></g>
-<rect id="idle" x="-8" y="-8" width="16" height="16" rx="2" fill="#242621" stroke="#484940"/>
-<path id="legs" d="M2 -2L13 -12L16 -22M4 0L18 -5L24 -14M4 3L17 6L20 16M3 5L11 12L10 24" fill="none" stroke="#c5bfaa" stroke-width="1.7"/>
+<radialGradient id="halo"><stop stop-color="#fab44e" stop-opacity=".85"/><stop offset="1" stop-color="#fab44e" stop-opacity="0"/></radialGradient>
+<g id="commit"><path d="M0-10 1.5-1.6 7 0 1.5 1.6 0 10 -1.5 1.6 -7 0 -1.5-1.6Z" fill="#ffe5ac"/></g>
+<g id="push"><circle cy="-1.5" r="7" fill="#ffe1a0"/><rect x="-4" y="1" width="8" height="6" rx="1" fill="#ffe1a0"/><circle cx="-3" cy="-2" r="2"/><circle cx="3" cy="-2" r="2"/><path d="M0 1L-1 3H1Z M-1.5 5V7 M1.5 5V7" stroke="black" stroke-width=".8"/></g>
+<path id="legs" d="M3 3L10-12 14-21 M3 3L15-6 23-12 M3 3L15 5 22 15 M3 3L9 12 15 22" fill="none" stroke="#eadabc" stroke-width="1.3"/>
+<clipPath id="line"><rect x="-4" y="0" width="8" height="64"/></clipPath>
 </defs>
-<rect width="100%" height="100%" fill="#0b0b0b"/>
-${web(0,0,1,mobile?.48:.97)}${web(w,0,-1,mobile?.53:1.18)}
-${text(w/2,mobile?107:113,70,'GitHub activity','title')}
-${text(w/2,mobile?161:179,mobile?20:26,'03 / 04  ·  '+range)}
-<g transform="translate(${w-(mobile?48:106)} ${mobile?155:193}) scale(${mobile?.8:1.15})"><path stroke="#888779" d="M0 -160V0"/><use xlink:href="#legs"/><use xlink:href="#legs" transform="scale(-1 1)"/><ellipse cy="-5" rx="7" ry="10" fill="#aea892"/><circle cy="5" r="5" fill="#d0cab3"/><path d="M-3 -8L0 -1L3 -8" stroke="#525044" fill="none"/></g>`
- for(let i=0;i<12;i++){
-   const x=left+step*(i%cols+.5),y=start+dy*Math.floor(i/cols)
-   const date=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+i,1)),month=date.getUTCMonth()
-   s+=text(x,y,mobile?25:26,labels[month],'month')
-   for(let k=(date.getUTCDay()+6)%7;date.getUTCMonth()===month;k++,date.setUTCDate(date.getUTCDate()+1)){
-     const d=iso(date),id=days.has(d)?'push':history.includes(d)?'star':'idle'
-     s+='<use xlink:href="#'+id+'" x="'+(x+(k%7-3)*28)+'" y="'+(y+35+28*Math.floor(k/7))+'"><title>'+d+'</title></use>'
+<image width="${W}" height="${H}" xlink:href="data:image/png;base64,${png}"/>
+${text(42,85,mobile?14:16,range+'  /  PUBLIC REPOSITORIES')}
+<g transform="translate(${W-(mobile?71.4:105)} ${mobile?54.6:60.84})">
+<g clip-path="url(#line)"><g class="spider"><path stroke="#a7a18b" d="M0-60V8"/></g></g>
+<g class="spider"><g transform="translate(0 8)">
+<use xlink:href="#legs"/><use xlink:href="#legs" transform="scale(-1 1)"/>
+<ellipse cy="-4" rx="6.5" ry="9" stroke="#eadabc" fill="#5d5840"/><path d="M-3-8L0-3 3-8" fill="none" stroke="#e5b674"/><circle cy="5" r="5" stroke="#eadabc"/><circle cx="-2" cy="6" r="1" fill="#eadabc"/><circle cx="2" cy="6" r="1" fill="#eadabc"/></g></g></g>`
+ const marks=[]
+ for(let row=0;row<(mobile?2:1);row++){
+   const first=month(row*6),end=month(mobile?(row+1)*6:12)
+   const step=mobile?16.7:17.6,x0=mobile?66:80,y0=mobile?172+199*row:164
+   for(let i of [0,2,4,6])svg+=text(x0-27,y0+step*i+4,13,'MWFS'[i/2])
+   let k=(new Date(first).getUTCDay()+6)%7
+   for(let d=first;d<end&&d<=today.getTime();d+=86400000,k++){
+     const date=new Date(d),day=iso(date),x=+(x0+Math.floor(k/7)*step).toFixed(1),y=+(y0+k%7*step).toFixed(1)
+     if(date.getUTCDate()===1)svg+=text(x-5,y0-21,14,names[date.getUTCMonth()])
+     const type=pushes.has(day)?'push':commits.has(day)?'commit':''
+     if(type){marks.push(`<g transform="translate(${x} ${y})"><title>${day} ${type}</title><circle class="light" r="19" fill="url(#halo)"/><use xlink:href="#${type}"/></g>`);continue}
+     const v=31+Math.floor(5+5*Math.sin(d/86400000*17))
+     svg+=`<g transform="translate(${x} ${y})"><title>${day}</title><rect x="-6" y="-6" width="12" height="12" rx="1.6" stroke="#59594b" stroke-width=".78" fill="rgb(${v},${v+1},${v-4})"/>${v>35?'<path d="M-5 4L3-5" stroke="#484739" stroke-width=".65"/>':''}</g>`
    }
  }
- const base=h-100, offset=w/2-260
- s+=`<path stroke="#555745" d="M${left} ${base-59}H${w-left}"/>
- <g transform="translate(${offset} ${base})"><use xlink:href="#push" transform="scale(1.6)"/>${text(33,10,29,'Public push','key')}
- <use xlink:href="#star" transform="translate(260 0) scale(1.4)"/>${text(294,10,29,'Earlier commit','key')}</g>
- ${text(w/2,h-31,mobile?18:21,'MON – SUN   ·   UTC')}
- ${web(0,h,1,mobile?.36:.8).replace('scale(', 'scale(1 -1) scale(')}
- ${web(w,h,-1,mobile?.32:.52).replace('scale(', 'scale(1 -1) scale(')}</svg>\n`
- fs.writeFileSync('assets/activity'+(mobile?'-mobile':'')+'.svg',s)
+ svg+=marks.join('')
+ for(let j=0;j<20;j++)svg+=`<circle class="dust" cx="${j*71%W}" cy="${H-32-j*23%64}" r="${j%3?.8:1.4}" fill="#eadabc" opacity=".46" style="animation-delay:-${j%8}s"/>`
+ fs.writeFileSync('assets/activity'+(mobile?'-mobile':'')+'.svg',svg+'</svg>\n')
 }
